@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b111b">
+<title>Marketly Wallet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111b;color:#eef4ff;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:480px;margin:auto;min-height:100vh;padding:18px 16px 28px}
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:20px;letter-spacing:.2px}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#36d6a0,#4588ff);display:grid;place-items:center;font-weight:900;color:#07121c}
+.pill{font-size:12px;color:#8da2bd;background:#182332;padding:7px 10px;border-radius:20px}
+.card{background:linear-gradient(145deg,#182b40,#111d2b);border:1px solid #24364a;border-radius:22px;padding:20px;margin-bottom:16px}
+.muted{color:#91a3bb}.small{font-size:12px}.balance{font-size:34px;font-weight:750;margin:7px 0 4px}.green{color:#4fe0ad}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0 0}
+.action{border:0;border-radius:14px;background:#24364b;color:#f1f6ff;padding:13px 6px;font-size:13px;font-weight:650;cursor:pointer}
+.action .ico{display:block;font-size:20px;margin-bottom:5px}
+.primary{background:#45d5a4;color:#07151a;border:0;border-radius:14px;padding:14px;font-weight:750;cursor:pointer;width:100%}
+.secondary{background:#24364b;color:#edf4ff;border:1px solid #31465e;border-radius:12px;padding:11px;cursor:pointer}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px;font-weight:700}
+.asset{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid #233142}
+.coin{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#283c54}
+.assetinfo{flex:1}.assetname{font-weight:650}.assetmeta{font-size:12px;color:#91a3bb;margin-top:3px}.right{text-align:right}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px 0}
+nav button{background:transparent;border:0;color:#8ea1ba;padding:10px 4px;cursor:pointer;border-radius:12px}
+nav button.active{background:#1c2b3c;color:#50dfac}
+.panel{display:none}.panel.active{display:block}
+.address{word-break:break-all;background:#0b1420;border:1px solid #26394e;border-radius:12px;padding:12px;font-size:12px;color:#b9c9dc;margin:10px 0}
+input,select{width:100%;background:#0b1420;border:1px solid #2b3e53;color:#f0f5ff;border-radius:12px;padding:13px;margin:7px 0 12px;font-size:15px}
+label{font-size:13px;color:#9eafc5}
+.notice{background:#192b3a;color:#a8bfd5;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-top:12px}
+.historyrow{padding:12px 2px;border-bottom:1px solid #233142;display:flex;justify-content:space-between}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.sheet{width:100%;max-width:480px;background:#142131;border:1px solid #2a4057;border-radius:22px;padding:20px}
+.sheet h2{margin:0 0 14px}.close{float:right;background:none;border:0;color:#a8bdd4;font-size:22px;cursor:pointer}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d9fff0;color:#0c2820;padding:12px 16px;border-radius:12px;font-weight:700;display:none;max-width:90%;text-align:center}
+@media(min-width:480px){.modal{align-items:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">M</div>Marketly</div><span class="pill">DEMO • offline</span></header>
+<section class="card">
+<div class="muted">Общий баланс</div><div class="balance" id="balance">$12,480.50</div><div class="green small">▲ +$240.18 (1.96%) сегодня</div>
+<div class="actions">
+<button class="action" onclick="openModal('receive')"><span class="ico">↓</span>Получить</button>
+<button class="action" onclick="openModal('send')"><span class="ico">↑</span>Отправить</button>
+<button class="action" onclick="openModal('swap')"><span class="ico">⇄</span>Обмен</button>
+<button class="action" onclick="makeWallet()"><span class="ico">＋</span>Кошелёк</button>
+</div>
+</section>
+<nav>
+<button class="active" onclick="tab('home',this)">Главная</button><button onclick="tab('wallet',this)">Кошелёк</button><button onclick="tab('activity',this)">История</button><button onclick="tab('settings',this)">Настройки</button>
+</nav>
+<section id="home" class="panel active">
+<div class="section-title">Активы <span class="muted small">Демо-данные</span></div>
+<div class="card" style="padding:4px 16px">
+<div class="asset"><div class="coin">₿</div><div class="assetinfo"><div class="assetname">Bitcoin</div><div class="assetmeta">BTC · 0.125</div></div><div class="right"><b>$8,250.00</b><div class="assetmeta">+$2.1%</div></div></div>
+<div class="asset"><div class="coin" style="color:#65d9bd">Ξ</div><div class="assetinfo"><div class="assetname">Ethereum</div><div class="assetmeta">ETH · 1.20</div></div><div class="right"><b>$3,420.00</b><div class="assetmeta">+1.4%</div></div></div>
+<div class="asset"><div class="coin" style="color:#61d8ad">₮</div><div class="assetinfo"><div class="assetname">USDT</div><div class="assetmeta">USDT · 810.50</div></div><div class="right"><b>$810.50</b><div class="assetmeta">0.0%</div></div></div>
+</div>
+<div class="notice">Это демонстрационный интерфейс. Балансы и операции не связаны с блокчейном и не являются настоящими средствами.</div>
+</section>
+<section id="wallet" class="panel">
+<div class="section-title">Мой демо-кошелёк</div><div class="card">
+<p class="muted small">Демо-адрес</p><div class="address" id="walletAddress">Нажми «Создать демо-кошелёк»</div>
+<button class="secondary" onclick="copyAddress()">Скопировать адрес</button>
+<button class="primary" style="margin-top:12px" onclick="makeWallet()">Создать демо-кошелёк</button>
+<div class="notice">Адрес создаётся случайно для демонстрации. Это не криптографический ключ и не адрес для переводов.</div>
+</div>
+</section>
+<section id="activity" class="panel">
+<div class="section-title">История операций</div><div class="card">
+<div class="historyrow"><span>Получение BTC <div class="assetmeta">Сегодня · демо</div></span><b class="green">+0.015 BTC</b></div>
+<div class="historyrow"><span>Обмен ETH <div class="assetmeta">Вчера · демо</div></span><b>−0.20 ETH</b></div>
+<div class="historyrow"><span>Получение USDT <div class="assetmeta">20 ноя · демо</div></span><b class="green">+150 USDT</b></div>
+</div><button class="secondary" onclick="toast('История показана в демонстрационном режиме')">Обновить</button>
+</section>
+<section id="settings" class="panel">
+<div class="section-title">Настройки</div><div class="card">
+<div class="historyrow"><span>Язык</span><b>Русский</b></div><div class="historyrow"><span>Валюта отображения</span><b>USD</b></div><div class="historyrow"><span>Сеть</span><b>Демо</b></div>
+<p class="notice">Настройки прототипа. Здесь пока нет подключения к аккаунтам или блокчейну.</p>
+</div>
+</section>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let demoAddress='';
+function tab(name,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2300)}
+function makeWallet(){demoAddress='0x'+Array.from({length:40},()=>Math.floor(Math.random()*16).toString(16)).join('');document.getElementById('walletAddress').textContent=demoAddress;toast('Демо-адрес создан (не настоящий кошелёк)')}
+async function copyAddress(){if(!demoAddress){toast('Сначала создай демо-кошелёк');return}try{await navigator.clipboard.writeText(demoAddress);toast('Адрес скопирован')}catch(e){let ta=document.createElement('textarea');ta.value=demoAddress;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Адрес скопирован')}}
+function openModal(type){let body=document.getElementById('modalBody');if(type==='receive'){body.innerHTML='<h2>Получить</h2><p class="muted">Демо-адрес для получения</p><div class="address">'+(demoAddress||'Сначала создайте демо-кошелёк во вкладке «Кошелёк»')+'</div><button class="secondary" onclick="copyAddress()">Скопировать</button><p class="notice">Не отправляйте сюда реальные криптовалюты — это тестовый экран.</p>'}
+else if(type==='send'){body.innerHTML='<h2>Отправить</h2><label>Адрес получателя</label><input id="to" placeholder="Адрес (демо)"><label>Сумма</label><input id="amount" type="number" min="0" placeholder="0.00"><label>Актив</label><select id="asset"><option>BTC</option><option>ETH</option><option>USDT</option></select><button class="primary" onclick="demoSend()">Продолжить</button><p class="notice">Операция не отправит деньги. Это только демонстрация интерфейса.</p>'}
+else{body.innerHTML='<h2>Обмен</h2><label>Отдаёте</label><input type="number" placeholder="0.00" id="swapAmount"><select><option>BTC</option><option>ETH</option><option>USDT</option></select><label>Получаете</label><input placeholder="Расчёт появится при подключении" disabled><select><option>USDT</option><option>ETH</option><option>BTC</option></select><button class="primary" onclick="toast(\'Обмен доступен только в демо-режиме\')">Предпросмотр обмена</button><p class="notice">Реальные обмены пока не выполняются.</p>'}
+document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function demoSend(){let to=document.getElementById('to').value.trim(),amt=document.getElementById('amount').value;if(!to||!amt||Number(amt)<=0){toast('Укажите адрес и сумму');return}toast('Демо: операция не отправлена');closeModal()}
+</script>
+</body>
+</html>
